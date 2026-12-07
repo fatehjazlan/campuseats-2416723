@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useCallback, useMemo, useState } from "react";
 import { CartContext } from "./cart-context.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { useAuth } from "../hooks/useAuth.js";
+import { toggleFavourite as toggleFavouriteState } from "../features.js";
 import {
   subscribeToFavourites,
   addFavourite,
@@ -12,7 +13,6 @@ export function CartProvider({ children }) {
   const { user } = useAuth();
 
   const [cart, setCart] = useLocalStorage("campuseats-cart", []);
-
   const [favourites, setFavourites] = useState([]);
 
   useEffect(() => {
@@ -27,59 +27,78 @@ export function CartProvider({ children }) {
     return unsubscribe;
   }, [user?.uid]);
 
-  const count = cart.reduce((sum, line) => sum + line.qty, 0);
+  // useCallback: keep the same function between renders
+  const addToCart = useCallback(
+    (item) => {
+      setCart((prev) => {
+        const existing = prev.find((line) => line.item.id === item.id);
 
-  const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0);
+        if (existing) {
+          return prev.map((line) =>
+            line.item.id === item.id ? { ...line, qty: line.qty + 1 } : line,
+          );
+        }
 
-  function addToCart(item) {
-    setCart((prev) => {
-      const existing = prev.find((line) => line.item.id === item.id);
+        return [...prev, { item, qty: 1 }];
+      });
+    },
+    [setCart],
+  );
 
-      if (existing) {
-        return prev.map((line) =>
-          line.item.id === item.id ? { ...line, qty: line.qty + 1 } : line,
-        );
-      }
+  const changeQty = useCallback(
+    (itemId, delta) => {
+      setCart((prev) =>
+        prev
+          .map((line) =>
+            line.item.id === itemId ? { ...line, qty: line.qty + delta } : line,
+          )
+          .filter((line) => line.qty > 0),
+      );
+    },
+    [setCart],
+  );
 
-      return [...prev, { item, qty: 1 }];
-    });
-  }
-
-  function changeQty(itemId, delta) {
-    setCart((prev) =>
-      prev
-        .map((line) =>
-          line.item.id === itemId ? { ...line, qty: line.qty + delta } : line,
-        )
-        .filter((line) => line.qty > 0),
-    );
-  }
-
-  function removeFromCart(itemId) {
-    setCart((prev) => prev.filter((line) => line.item.id !== itemId));
-  }
+  const removeFromCart = useCallback(
+    (itemId) => {
+      setCart((prev) => prev.filter((line) => line.item.id !== itemId));
+    },
+    [setCart],
+  );
 
   // Clear cart after placing an order
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([]);
-  }
+  }, [setCart]);
 
-  async function toggleFavourite(itemId) {
-    if (!user) return;
+  // Toggle Favourite Items
+  const toggleFavourite = useCallback(
+    async (itemId) => {
+      if (!user) return;
 
-    try {
-      if (favourites.includes(itemId)) {
-        await removeFavourite(user.uid, itemId);
-      } else {
-        await addFavourite(user.uid, itemId);
+      try {
+        const updatedFavourites = toggleFavouriteState(favourites, itemId);
+
+        if (updatedFavourites.includes(itemId)) {
+          await addFavourite(user.uid, itemId);
+        } else {
+          await removeFavourite(user.uid, itemId);
+        }
+      } catch (error) {
+        console.error("Could not update favourite:", error);
       }
-    } catch (error) {
-      console.error("Could not update favourite:", error);
-    }
-  }
+    },
+    [user, favourites],
+  );
+  // useMemo: create a new value only when dependencies change
+  const value = useMemo(() => {
+    const count = cart.reduce((sum, line) => sum + line.qty, 0);
 
-  const value = useMemo(
-    () => ({
+    const total = cart.reduce(
+      (sum, line) => sum + line.item.price * line.qty,
+      0,
+    );
+
+    return {
       cart,
       count,
       total,
@@ -89,9 +108,17 @@ export function CartProvider({ children }) {
       clearCart,
       favourites: user ? favourites : [],
       toggleFavourite,
-    }),
-    [cart, count, total, favourites, user],
-  );
+    };
+  }, [
+    cart,
+    addToCart,
+    changeQty,
+    removeFromCart,
+    clearCart,
+    favourites,
+    user,
+    toggleFavourite,
+  ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
