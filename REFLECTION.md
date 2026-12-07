@@ -24,14 +24,49 @@
 
 2. Why is orders a top-level collection, and why does each order copy vendorName and each item’s name and price instead of storing only IDs?
 
-The orders collection is at the top level because orders placed by different vendors need to be stored in a single collection. Every order has the studentUid field, which makes it easy for the app to make queries about the orders of a particular student. Order information includes vendorName,items and prices, rather than relying solely on document IDs, as this ensures that even when the vendor’s name or the menu items are changed,the order information will remain the same. Furthermore,it gives insight into what the student ordered back then.
+- The orders collection is at the top level because orders placed by different vendors need to be stored in a single collection. Every order has the studentUid field, which makes it easy for the app to make queries about the orders of a particular student. Order information includes vendorName,items and prices, rather than relying solely on document IDs, as this ensures that even when the vendor’s name or the menu items are changed,the order information will remain the same. Furthermore,it gives insight into what the student ordered back then.
 
 3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.
 
-The one that suits me best is Favourite Items since my last digit in my matric number is 3. The favourite details will be found at the Firestore path of favourites/{uid}, where {uid} refers to the UID of the logged-in user. The document has an array called itemIds that keeps the IDs of the favourite menu items. To get the ID of the favourite items, I use subscribeToFavourites() in favourites.js through the method onSnapshot().
-onData(snapshot.exists() ? (snapshot.data().itemIds ?? []) : []);
-arrayUnion method is used to add a favourite object while arrayRemove is used to remove an object. It allows the list of favourites to be updated in real-time in different browsers of the same logged-in user.
+- The one that suits me best is Favourite Items since my last digit in my matric number is 3. The favourite details will be found at the Firestore path of favourites/{uid}, where {uid} refers to the UID of the logged-in user. The document has an array called itemIds that keeps the IDs of the favourite menu items. To get the ID of the favourite items, I use subscribeToFavourites() in favourites.js through the method onSnapshot().
+  onData(snapshot.exists() ? (snapshot.data().itemIds ?? []) : []);
+  arrayUnion method is used to add a favourite object while arrayRemove is used to remove an object. It allows the list of favourites to be updated in real-time in different browsers of the same logged-in user.
 
 4. Bug Encountered and Fix
 
-I experienced an issue where favourite items were successfully saved to Firestore but they did not show up on the Favourites page. The reason for this was that in FavouritesPage.jsx, I was subscribing to menu items in vendor.menu but my menu items were stored in different subcollections in Firestore. To solve this problem, I called the subscribeToMenu()y method, which subscribed to menu items in the menu subcollection of the respective vendor.
+- I experienced an issue where favourite items were successfully saved to Firestore but they did not show up on the Favourites page. The reason for this was that in FavouritesPage.jsx, I was subscribing to menu items in vendor.menu but my menu items were stored in different subcollections in Firestore. To solve this problem, I called the subscribeToMenu()y method, which subscribed to menu items in the menu subcollection of the respective vendor.
+
+# Week 7 reflection
+
+1. Copy one rule from your firestore.rules (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
+
+- match /menu/{itemId} {
+  allow read: if true;
+
+        allow write: if isAdmin()
+          || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+      }
+
+- The menu security rule allows everyone to read menu items because allow read: if true does not require authentication. However, only an admin or the owner of the shop can add, update, or delete menu items. The isAdmin() function checks whether the logged in user has an admin role. The signedIn() function makes sure that the user is authenticated, while vendorOwner(vendorId) == request.auth.uid checks whether the user is the actual owner of that shop. Therefore, students and other users cannot modify menu items because they are not admins or the shop owners.
+
+2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+
+- Users
+  Who can read : The account owner and admin.
+  Who can write : The account owner can create their student profile and update it without changing their role. Admin can update and delete user documents.
+
+- Vendors
+  Who can read : Everyone can read approved vendors. The owner and admin can also read their vendor documents.
+  Who can write : Admin can create, update and delete vendor documents. An authenticated user can create a shop application. The owner can update their own shop details without changing the owner or approval status.
+
+- Menu
+  Who can read : Everyone
+  Who can write : Admin and the owner of the shop can add, update and delete menu items.
+
+- Orders
+  Who can read : The student who placed the order, the vendor owner and admin
+  Who can write : A student can create their own order. The student can update the pickup time or cancel their own order while its status is Received. The vendor owner can update the order status.
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+- Hiding vendor buttons in React is not enough because it only changes what users can see on the screen. A student may still try to modify the menu price using browser developer tools or by sending a direct request to Firebase. React frontend checks are not a secure way to protect database information. Firestore Security Rules provide the actual protection because they check the user's authentication, role and shop ownership before allowing a write operation. In my project, only an admin or the actual shop owner can modify menu items. Therefore, even if a student tries to change a menu price without using the vendor interface, Firestore rejects the unauthorized request.

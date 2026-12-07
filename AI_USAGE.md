@@ -123,3 +123,25 @@
 4. One thing the AI got wrong and how I fixed it:
 
 - Initially, the AI assumed that menu items were stored inside the vendor documents. However, my project stores menu items in separate Firestore subcollections. I corrected the code to subscribe to each vendor's menu subcollection so that favourite items could be displayed correctly.
+
+## Week 7
+
+1. Tool(s):
+
+- ChatGPT and Visual Studio Code.
+
+2. What I asked for:
+
+- Help me implement user roles, vendor applications, admin approval, vendor dashboard, order management and Firestore Security Rules for the CampusEats project.
+
+3. What I kept, changed or rejected, and why:
+
+- Help me implement user roles, vendor applications, admin approval, vendor dashboard, order management and Firestore Security Rules for the CampusEats project.
+
+3. What I kept, changed or rejected, and why:
+
+I kept the suggested component structure and Firestore functions, including RoleRoute, DashboardPage, VendorOrders and MenuManager. I adjusted the code to match my existing Week 6 project and tested the features using student, vendor and admin accounts. I also kept the Firestore Security Rules to protect user profiles, vendors, menus, orders and favourite items.
+
+4. One thing the AI got wrong and how I fixed it:
+
+- The AI helped me update the order system, but an old cart item did not contain the required vendorName field. This caused an error when placing an order. I fixed it by removing the old cart item and adding the menu item again from the updated vendor page. After that, the order was saved successfully in Firestore.
