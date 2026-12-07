@@ -1,12 +1,10 @@
 import { BrowserRouter, Routes, Route } from "react-router";
-
+import { lazy } from "react";
 import { CartProvider } from "./context/CartProvider.jsx";
 import { AuthProvider } from "./context/AuthProvider.jsx";
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RoleRoute from "./components/RoleRoute.jsx";
-import DashboardPage from "./pages/DashboardPage.jsx";
-import SeedPage from "./pages/SeedPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import VendorPage from "./pages/VendorPage.jsx";
 import CartPage from "./pages/CartPage.jsx";
@@ -15,7 +13,9 @@ import FavouritesPage from "./pages/FavouritesPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import BecomeVendorPage from "./pages/BecomeVendorPage.jsx";
-import AdminPage from "./pages/AdminPage.jsx";
+const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
+const SeedPage = lazy(() => import("./pages/SeedPage.jsx"));
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 function App() {

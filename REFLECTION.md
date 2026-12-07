@@ -70,3 +70,19 @@
 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 
 - Hiding vendor buttons in React is not enough because it only changes what users can see on the screen. A student may still try to modify the menu price using browser developer tools or by sending a direct request to Firebase. React frontend checks are not a secure way to protect database information. Firestore Security Rules provide the actual protection because they check the user's authentication, role and shop ownership before allowing a write operation. In my project, only an admin or the actual shop owner can modify menu items. Therefore, even if a student tries to change a menu price without using the vendor interface, Firestore rejects the unauthorized request.
+
+# Week 8 reflection
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+
+- I created four test files using Vitest and React Testing Library. The tests include checkout validation, MenuItemCard, ProtectedRoute and My Favourite Items. The checkout validation tests check user inputs, empty fields and invalid pickup times, which can catch errors in form validation. The MenuItemCard tests check item details, the "Add to Cart" button and sold-out items, which can catch incorrect item information or button behaviour. The ProtectedRoute tests check access for guest and logged-in users, which can catch unauthorised access to protected pages. The Favourite Items tests check adding, removing and toggling items, which can catch errors in favourite item management. All 11 tests passed successfully.
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix
+
+- I published CampusEats using Firebase Hosting. First, I configured Firebase Hosting with the dist folder as the public directory and enabled the rewrite rule for the single-page application in firebase.json. I also configured the Firestore rules and added the deploy command in the package.json file. After that, I executed the npm run deploy command to build and deploy my application using Firebase Hosting. During the build process, Vite warned me that the main JavaScript chunk was larger than 500 kB. To improve code splitting, I applied lazy loading to the Dashboard, Admin and Seed pages to separate their JavaScript chunks. The deployment was successful and I tested the live website.
+
+Live URL: https://campuseats-2416723.web.app
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+
+- One decision that I would change is planning the testing process earlier in the development stage. I spent more time developing application features than planning how to test them. Therefore, I had to configure Vitest and write several tests towards the end of development. If I could go back in time, I would develop tests while building each component and feature of the application. This would help me identify errors earlier, make debugging easier and ensure that new changes do not break existing features.

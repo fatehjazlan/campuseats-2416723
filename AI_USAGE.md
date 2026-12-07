@@ -145,3 +145,25 @@ I kept the suggested component structure and Firestore functions, including Role
 4. One thing the AI got wrong and how I fixed it:
 
 - The AI helped me update the order system, but an old cart item did not contain the required vendorName field. This caused an error when placing an order. I fixed it by removing the old cart item and adding the menu item again from the updated vendor page. After that, the order was saved successfully in Firestore.
+
+## Week 8
+
+1. Tool(s):
+
+- ChatGPT and Visual Studio Code.
+
+2. What I asked for:
+
+- Help me improve React performance using memo, useCallback, useMemo and lazy loading.
+
+- Help me configure Vitest and React Testing Library and create tests for checkout validation, MenuItemCard, ProtectedRoute and my Favourite Items feature.
+
+- Help me implement and test the Favourite Items feature using a pure function in src/features.js.
+
+3. What I kept, changed or rejected, and why:
+
+- I kept the suggested performance improvements, testing structure and Firebase Hosting configuration because they followed the Lab 8 requirements. I also used the pure function to handle Favourite Items logic and integrated it with Firestore through CartProvider.Lastly, I tested the changes and checked that the existing cart, favourite and ordering functions still worked correctly.
+
+4. One thing the AI got wrong and how I fixed it:
+
+Initially, the test scripts were placed outside the scripts object in package.json. I fixed this by moving them inside the scripts object so that npm could recognise and run the test commands correctly.

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { memo } from "react";
 import { useAuth } from "../hooks/useAuth.js";
 import "../index.css";
 
@@ -42,4 +43,4 @@ function MenuItemCard({ item, onAdd, isFavourite, onToggleFavourite }) {
   );
 }
 
-export default MenuItemCard;
+export default memo(MenuItemCard);

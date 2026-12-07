@@ -18,7 +18,10 @@ dist-ssr
 .idea
 .DS_Store
 *.suo
-*.ntvs*
+*.antvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase
+.firebase/
